@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מעקב פסיכו-קיברנטיקה</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="פסיכו">
+<meta name="theme-color" content="#1f5fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE: מאמן כיס – קצר, ענייני, בלי שיפוטיות
+   IDEA: לוח מכוונים של מערכת הנחיה: מטרה למעלה, תיקוני מסלול למטה
+   PICTURE: כרטיס "תמונת היעד" + טבעת התקדמות 21 יום במסך הראשון
+   COLOUR and TYPE: לבן/דיו כהה, כחול חזק, קורל לאקסנט; Rubik לכותרות, Assistant לגוף
+   LAYOUT: אפליקציה בעמודה אחת עם ניווט תחתון, עד 640px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0d131b);--card:light-dark(#ffffff,#16202c);--ink:light-dark(#14202b,#e8edf3);--mute:light-dark(#5b6875,#97a5b3);
+--line:light-dark(#dde4ee,#263445);--blue:light-dark(#1f5fbf,#7fabff);--blueBg:light-dark(#1f5fbf,#1c4b94);--soft:light-dark(#eaf1fc,#1a2838);
+--acc:#ff5a3c;--accSoft:light-dark(#fff0eb,#2c1a15);--ok:light-dark(#1d8a5b,#4fd197);--fu:light-dark(#6b4fa3,#c2a8f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{padding-top:env(safe-area-inset-top);-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,'Segoe UI',Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:-apple-system,'Segoe UI',Arial,sans-serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:26px}h2{font-size:21px}h3{font-size:17px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.hero{background:var(--blueBg);color:#fff;border:0}
+.hero .lbl{font-size:14px;opacity:.85}
+.hero .tgt{font-family:-apple-system,Arial,sans-serif;font-weight:700;font-size:20px;line-height:1.3;margin:4px 0 10px}
+.hero .meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ring{width:84px;height:84px;flex:none}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;background:rgba(255,255,255,.18)}
+.mute{color:var(--mute);font-size:15px}
+.ch{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:var(--soft);border-radius:6px;padding:0 6px;white-space:nowrap}
+.fl{display:inline-block;font-size:13px;font-weight:700;color:var(--fu);border:1px solid currentColor;border-radius:6px;padding:0 6px;white-space:nowrap}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 8px}
+.item{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.chk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;font-size:22px;color:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.item .t{font-weight:600}
+.item .s{font-size:14px;color:var(--mute)}
+button{font:inherit;color:inherit}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--blue);color:light-dark(#fff,#0d131b)}
+.btn.ghost{background:var(--soft);color:var(--blue)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:15px}
+.btn.wide{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sos button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 12px;min-height:96px;text-align:start;cursor:pointer}
+.sos b{display:block;font-family:-apple-system,Arial,sans-serif;font-weight:700;font-size:18px}
+.sos span{font-size:14px;color:var(--mute)}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:16px}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1 1 28%;border:0;background:transparent;border-radius:10px;min-height:40px;font-weight:700;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--blue);color:light-dark(#fff,#0d131b)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:15px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rate{display:grid;grid-template-columns:1fr repeat(5,40px);gap:4px;align-items:center;margin:4px 0}
+.rate button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.rate button.on{background:var(--blue);color:light-dark(#fff,#0d131b);border-color:var(--blue)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:flex;max-width:640px;width:100%}
+nav button{flex:1;border:0;background:transparent;min-height:62px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--blue)}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none}
+.ov.show{display:block}
+.ov main{padding-top:18px;padding-bottom:30px}
+.step{font-size:14px;color:var(--mute);margin-bottom:6px}
+.big{font-size:18px;line-height:1.55}
+.timer{font-family:-apple-system,Arial,sans-serif;font-weight:700;font-size:clamp(64px,22vw,110px);text-align:center;font-variant-numeric:tabular-nums;margin:10px 0}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.hrow{display:grid;grid-template-columns:7.5em 1fr 2.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.hrow .bar i{background:var(--acc)}
+.hrow b{text-align:left;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-family:-apple-system,Arial,sans-serif;font-weight:700;font-size:26px}
+.stat span{font-size:13px;color:var(--mute)}
+.weeks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:90px}
+.weeks div{background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
+.weeks div.cur{background:var(--acc)}
+.wlbl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mute);text-align:center}
+.heat{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;font-size:13px}
+.heat td{text-align:center;border-radius:5px;height:26px}
+.heat th{font-weight:700;font-size:12px;color:var(--mute)}
+.fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ev{border-top:1px solid var(--line);padding:10px 0;cursor:pointer}
+.ev:first-child{border-top:0}
+.ev b{display:block}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+details{border-top:1px solid var(--line);padding:6px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+details ol,details ul{margin:4px 0 8px;padding-inline-start:20px}
+.phase{border-inline-start:4px solid var(--line);padding-inline-start:12px;margin:12px 0}
+.phase.cur{border-color:var(--acc)}
+.phase ul{margin:6px 0;padding-inline-start:18px}
+.sync{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 14px}
+.dec{counter-reset:d;list-style:none;padding:0;margin:8px 0}
+.dec li{counter-increment:d;padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:28px 1fr;gap:8px}
+.cb{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-weight:600;margin:10px 0}.cb input{width:24px;height:24px}
+.note{background:var(--accSoft);border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:600}
+.dec li::before{content:counter(d);font-family:-apple-system,Arial,sans-serif;font-weight:700;font-weight:700;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><div id="nav"></div></nav>
+<div class="ov" id="ov"><main id="ovm"></main></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- תוכן מהספר ----------
+const DECISIONS=['אהיה עליז ככל האפשר.','אהיה מעט יותר ידידותי כלפי אחרים.','אהיה פחות ביקורתי ויותר סובלני כלפי אנשים, הטעויות והחולשות שלהם, ואפרש את מעשיהם לטובה.','ככל האפשר אפעל כאילו ההצלחה בלתי נמנעת, וכאילו אני כבר האדם שאני רוצה להיות.','לא אתן לדעה שלי לצבוע עובדות בצורה פסימית או שלילית.','אחייך לפחות שלוש פעמים ביום.','מה שלא יקרה, אגיב בשקט ובתבונה ככל האפשר.','אתעלם לחלוטין מ"עובדות" פסימיות ושליליות שאין לי מה לעשות כדי לשנות.'];
+const LIGHTS=[['F','תסכול'],['A','תוקפנות מופנית שגוי'],['I','חוסר ביטחון'],['L','בדידות'],['U','חוסר ודאות'],['R','טינה'],['E','ריקנות']];
+const SUCC=[['S','כיוון'],['U','הבנה'],['C','אומץ'],['C','חמלה'],['E','הערכה עצמית'],['S','ביטחון עצמי'],['S','קבלה עצמית']];
+const BOOK=[
+[1,'הדימוי העצמי','הדימוי העצמי הוא גבול הביצועים. שינוי מתחיל בו.',''],
+[2,'מנגנון ההצלחה שבתוכך','המוח הוא מנגנון מכוון מטרה: ניסוי, טעות ותיקון מסלול. "משוב שלילי" אומר לתקן כיוון, לא לעצור.','target'],
+[3,'הדמיון','מערכת העצבים לא מבחינה בין חוויה אמיתית לחוויה שדומיינה בחיות. תיאטרון מנטלי, "ניסיון סינתטי".','theater'],
+[4,'דה-היפנוזה מאמונות שווא','אמונות מגבילות הן "היפנוזה". הרפיה במקום מאמץ, וארבע תמונות הרפיה.','relax'],
+[5,'חשיבה רציונלית','לא חופרים בעבר: מזהים אמונה בהווה ומערערים אותה בארבע שאלות.','q4'],
+[6,'הרפה ותן למנגנון לעבוד','לתכנן ולדאוג מראש, ואז לשחרר בזמן הביצוע.','bet'],
+[7,'הרגל האושר','אושר כהרגל מחשבתי. שגרת 21 יום, נעל שנייה ושמונה החלטות.','r21'],
+[8,'אישיות מסוג הצלחה','S.U.C.C.E.S.S: כיוון, הבנה, אומץ, חמלה, הערכה עצמית, ביטחון עצמי, קבלה עצמית.','fact'],
+[9,'מנגנון הכישלון','F.A.I.L.U.R.E: נורות אזהרה לתיקון מסלול.','lights'],
+[10,'הסרת צלקות רגשיות','"מתיחת פנים רגשית": מחילה טיפולית, פועל ולא שם עצם, עור עבה ולא קשה.','forgive'],
+[11,'שחרור האישיות האמיתית','עיכוב הוא עודף משוב שלילי. תרגילי שחרור: קול רם, מחמאות, אמא ואבא.','disinhibit'],
+[12,'"כדורי הרגעה" עצמיים','הטלפון המצלצל, השהיית תגובה והחדר השקט.','phone'],
+[13,'משבר כהזדמנות','אימון בלי לחץ, אימון צללים, "מה הגרוע ביותר?", התרגשות כדלק.','shadow'],
+[14,'הרגשת הניצחון','זיכרונות הצלחה אפשר להפעיל מחדש. הדרגתיות.','rec'],
+[15,'עוד שנים לחיים','אנרגיית ההסתגלות, מטרות וציפייה. "נוסטלגיה לעתיד".','']];
+const PRINC=['תיאטרון מנטלי (3)','הרפיה (4)','ארבע השאלות (5)','לדאוג לפני ההימור (6)','לא להוסיף דעה לעובדות (7)','עובדה מול דעה (7)','ניתוב תוקפנות (9)','מחילה (10)','אמא ואבא (11)','השהיית תגובה (12)','החדר השקט (12)','אימון צללים / אקדח ריק (13)','מה הגרוע ביותר (13)','הכול להרוויח (13)','הקלטת הצלחה (14)'];
+const RELAX=[['בטון','רגליים וידיים כבדות, עשויות בטון, ששוקעות לאט במזרן או בכורסה מרוב כובד.'],['מריונטה','הגוף הוא בובה על חוטים. החוטים בין כל המפרקים רפויים, והכול צונח ונח.'],['בלונים','הגוף עשוי בלונים מנופחים. שסתומים נפתחים בכפות הרגליים והאוויר יוצא; הרגליים, ואחריהן כל הגוף, מתרוקנים ונחים.'],['זיכרון רגוע','חזור לרגע רגוע ונעים מהעבר ושחזר אותו בכל הפרטים: מה ראית, שמעת והרגשת.']];
+const PHASES=[
+{n:1,name:'תמונה חדשה',w:'שבועות 1–3',ch:'פרקים 1, 2, 3, 7',focus:'לבנות "תמונת יעד" ולהטמיע אותה בדמיון, יום אחרי יום.',items:['קריאת פרק 2 שלוש פעמים בשבוע (הנחיית הספר ל-21 הימים הראשונים).','תיאטרון מנטלי כל יום: רואה את עצמך פועל ומגיב בדיוק כמו שאתה רוצה.','שגרת 21 יום: נעל שנייה ושמונה ההחלטות.'],metric:'21 ימים של תיאטרון מנטלי ותמונת יעד כתובה.'},
+{n:2,name:'אמונות שמגבילות',w:'שבועות 4–6',ch:'פרקים 4, 5, 6, 8',focus:'לזהות אמונות שווא על עצמי, ולערער עליהן בארבע השאלות.',items:['ארבע השאלות על כל "אני לא יכול" או "זה לא בשבילי".','עובדה מול דעה כשמשהו עמום קורה.','לדאוג לפני ההימור: לחשוב ולתכנן מראש, ואז לשחרר.','הרפיה: להאריך בהדרגה.'],metric:'לפחות 2 אמונות שערערתי בשבוע.'},
+{n:3,name:'ביצוע',w:'שבועות 7–9',ch:'פרקים 11, 12, 13',focus:'לתרגל בלי לחץ, ואז להיכנס למצבים אמיתיים בגישה של "הכול להרוויח".',items:['אימון צללים: לתרגל בדמיון מצב חשוב ולענות בקול על כל קושי אפשרי.','מצב אחד "עם המחבט על הכתף" ו"אקדח ריק": המטרה תרגול, לא תוצאה.','לפני מצב מלחיץ: אמא ואבא. לדבר בקול רם, 3 מחמאות ביום.','השהיית תגובה מול גירוי שמקפיץ.'],metric:'3 אימוני צללים ומצב אחד עם "אקדח ריק".'},
+{n:4,name:'ביסוס',w:'שבועות 10–12',ch:'פרקים 8, 9, 10, 14, 15',focus:'להפוך את מה שעבד להרגל, ולהסתכל קדימה.',items:['סקירה שבועית של S.U.C.C.E.S.S ושל נורות F.A.I.L.U.R.E.','הקלטת הצלחה לפני כל מצב חשוב, בהדרגה.','מחילה טיפולית מלאה: על אחרים ועל עצמי.','תכנון שלושת החודשים הבאים מתוך "נוסטלגיה לעתיד" (פרק 15).'],metric:'מגמת שיפור בציוני הביטחון והרוגע לאורך 12 השבועות.'}];
+const LIB=[
+{id:'theater',n:'תיאטרון מנטלי',ch:3,when:'כל בוקר; לפני מצב חשוב.',steps:['לבד ובשקט, עיניים עצומות, בנוחות.','לדמיין מסך קולנוע גדול, ועליו אותך פועל ומגיב בדיוק כמו שאתה רוצה.','להוסיף פרטים: מראות, קולות, חפצים, איפה אתה נמצא, מה נאמר.','לא "מחר אתנהג כך" אלא "עכשיו אני מדמיין את עצמי כך".','לפחות 21 יום ברציפות. הספר ממליץ על 30 דקות ביום.'],fu:'אפשר להתחיל ב-5–10 דקות, לסרוק ולהרפות את הגוף קודם, ולפתוח בזיכרון של הצלחה קטנה.'},
+{id:'relax',n:'ארבע תמונות הרפיה',ch:4,when:'כל בוקר, לפני תיאטרון מנטלי.',steps:['לשבת או לשכב בנוחות ולשחרר את קבוצות השרירים בלי מאמץ.'].concat(RELAX.map(r=>r[0]+': '+r[1])),fu:'לתרגל בישיבה או בעמידה כדי לא להירדם, להתחיל ב-10 דקות, בהמשך בוקר וערב.'},
+{id:'q4',n:'ארבע השאלות',ch:5,when:'כשאתה תופס את עצמך ב"אני לא מסוגל" או "זה לא בשבילי".',steps:['האם יש סיבה רציונלית לאמונה הזו?','אולי אני טועה?','האם הייתי מגיע לאותה מסקנה לגבי מישהו אחר במצב דומה?','למה להמשיך לפעול ולהרגיש כאילו זה נכון, אם אין לכך סיבה טובה?','לא לעבור עליהן בקלות: להתווכח ולהתרגש. כעס מוצדק על אמונה שקרית משחרר.']},
+{id:'bet',n:'לדאוג לפני ההימור',ch:6,when:'לפני החלטה, שליחה או מעשה שאי אפשר להחזיר.',steps:['לחשוב, לבדוק ולשקול הכול לפני ההחלטה.','ברגע שההחלטה התקבלה והמעשה נעשה, "הגלגל מסתובב": מפסיקים לדאוג ומשחררים.','דבר אחד בכל פעם, כמו שעון חול.']},
+{id:'work',n:'הרפיה תוך כדי עבודה',ch:6,when:'בכל פעילות רגילה, כמה פעמים ביום.',steps:['לשים לב לשרירים שמתוחים בלי צורך: כתפיים, לסת, ידיים.','לשחרר אותם תוך כדי הפעולה, בלי לעצור אותה.','לעשות כל דבר בתשומת לב אחת, כמו גרגר אחד בשעון חול.']},
+{id:'r21',n:'שגרת 21 יום',ch:7,when:'כל בוקר, 21 יום.',steps:['לנעול קודם את הנעל השנייה (או לקשור אחרת) כתזכורת לשינוי.','לקרוא את שמונה ההחלטות.'].concat(DECISIONS.map((d,i)=>(i+1)+'. '+d))},
+{id:'fact',n:'עובדה מול דעה',ch:8,when:'מישהו לא עונה, שתק או אמר משהו עמום.',steps:['לכתוב רק את העובדה: מה קרה או נאמר בפועל.','לכתוב את הדעה שהוספת עליה.','לשאול: איזה מידע אמיתי חסר לי? לחפש אותו, גם אם הוא לא נעים.']},
+{id:'lights',n:'נורות F.A.I.L.U.R.E',ch:9,when:'ביומן הערב, או כשמשהו "דולק".',steps:LIGHTS.map(l=>l[0]+' – '+l[1]).concat(['להעיף מבט בנורה, לתקן מסלול, ולהחזיר את העיניים לדרך (למטרה).'])},
+{id:'forgive',n:'מחילה טיפולית',ch:10,when:'כשמישהו, או אתה עצמך, עדיין "חייב" לך משהו.',steps:['למחוק את החוב לגמרי, כאילו לא היה. מחילה חלקית לא מרפאת.','לא כנשק ולא כטובה: כי ההאשמה שלך היא שמזיקה לך.','על עצמך: "נכשלתי" (פועל) ולא "אני כישלון" (שם עצם).','עור עבה אבל לא קשה: להישאר מעט פגיע.']},
+{id:'disinhibit',n:'שחרור עכבות',ch:11,when:'שיחות, אירועים, מצבים חברתיים.',steps:['לא לחשוב מראש מה תגיד: לפתוח את הפה ולאלתר.','לא לתכנן: לפעול ולתקן תוך כדי.','להפסיק לבקר את עצמך אחרי כל פעולה.','לדבר בקול רם מהרגיל.','להחמיא ישירות לפחות לשלושה אנשים ביום.','לפני מצב מלחיץ: להיזכר בנינוחות של ארוחה במטבח עם אמא ואבא (ג׳יימס מנגן).']},
+{id:'phone',n:'הטלפון המצלצל והשהיית תגובה',ch:12,when:'כל גירוי שמקפיץ: הודעה, לחץ, דרישה.',steps:['גירוי מטריד הוא טלפון שמצלצל: אתה לא חייב לענות. אי-תגובה היא לא מאמץ.','אם אי אפשר להתעלם: לדחות. לספור לאט עד עשר, או "אחשוב על זה מחר".','הדחייה שוברת את התגובה האוטומטית.']},
+{id:'quiet',n:'החדר השקט',ch:12,when:'בין משימות, בנסיעה, אחרי שיחה קשה.',steps:['לבנות בדמיון חדר פשוט ומסודר, בצבעים מרגיעים: כחול, ירוק בהיר, צהוב, זהב.','כורסה אהובה, חלון לחוף. להכיר אותו בכל הפרטים.','לעלות אליו לכמה דקות ביום. גם רוגע "נגרר" הלאה.']},
+{id:'shadow',n:'אימון צללים ו"אקדח ריק"',ch:13,when:'פעם בשבוע משלב 3; לפני משהו חשוב.',steps:['לערוך את המצב בדמיון, בלי לחץ: להיכנס, להציג את עצמך ולפעול.','לדמיין כל קושי אפשרי, גם משונה, ולענות עליו בקול.','אחר כך מצב אמיתי "עם המחבט על הכתף": המטרה תרגול, לא תוצאה. להשלים מראש עם זה שלא תהיה "הצלחה".']},
+{id:'worst',n:'מה הדבר הגרוע ביותר שיכול לקרות?',ch:13,when:'לפני מצב, החלטה או שיחה שמלחיצים.',steps:['לבחון בשקט ובהיגיון מה הגרוע ביותר.','רוב ה"משברים" הם טיפוס הרים על גבעות של חפרפרת.','לעבור מ"הכול תלוי בזה" ל"יש לי הכול להרוויח ושום דבר להפסיד".','התרגשות היא דלק, לא פחד.']},
+{id:'rec',n:'הקלטת הצלחה (הרגשת הניצחון)',ch:14,when:'דקה לפני מצב חשוב.',steps:['לחזור בזיכרון להצלחה מהעבר, אפילו קטנה.','לחוות אותה מחדש בפרטים, עד שהתחושה עולה.','ואז לחשוב על המצב שלפניך, עם התחושה הזו.','הדרגתיות: להתחיל ממטרות שאפשר לעמוד בהן ולהעלות.']}];
+const SOS={
+pre:{n:'לפני משהו חשוב',s:'אימון צללים, "אקדח ריק"',first:'דקה של הקלטת הצלחה',steps:[
+{h:'הקלטת הצלחה',ch:14,t:'חזור בזיכרון להצלחה מהעבר, אפילו קטנה. חווה אותה מחדש: איפה היית, מה ראית, מה הרגשת. תן לתחושה לעלות.',timer:60},
+{h:'מה הדבר הגרוע ביותר שיכול לקרות?',ch:13,t:'ענה בשקט ובהיגיון. רוב ה"משברים" הם גבעות של חפרפרת.',inputs:['הגרוע ביותר הוא...']},
+{h:'אימון צללים, "אקדח ריק"',ch:13,t:'תרגל את המצב בדמיון בלי לחץ, וענה בקול על כל קושי אפשרי. אם יש זמן: במצב האמיתי, המטרה היא תרגול ולא תוצאה.'},
+{h:'אמא ואבא',ch:11,t:'היזכר בנינוחות של ארוחה במטבח עם ההורים, כשלא חשבת איך אתה נראה. קח את התחושה הזו איתך פנימה.'},
+{h:'הדאגות כבר נעשו',ch:6,t:'חשבת ותכננת לפני ההימור. עכשיו משחררים ונותנים למנגנון לעבוד. יש לך הכול להרוויח ושום דבר להפסיד (פרק 13).'}]},
+press:{n:'מישהו לוחץ עליי',s:'השהיה לפני תגובה',first:'לספור לאט עד עשר',steps:[
+{h:'השהיה',ch:12,t:'אתה לא חייב לענות עכשיו, כמו טלפון שמצלצל. נשום וספור לאט עד עשר. אם צריך: "בסדר, אבל לא עכשיו".',timer:10},
+{h:'עובדה מול דעה',ch:7,t:'הפרד בין מה שנאמר לבין מה שהוספת.',inputs:['העובדה: מה נאמר בפועל','הדעה שהוספתי']},
+{h:'מה הגרוע ביותר?',ch:13,inputs:['אם לא אענה מיד, הגרוע ביותר הוא...']},
+{h:'מה אני רוצה שיקרה?',ch:13,t:'לחשוב על מה שאני רוצה שיקרה, לא על מה שהאחר יעשה. להישאר מכוון מטרה.',inputs:['מה אני רוצה שיקרה']}]},
+silent:{n:'מישהו לא עונה',s:'עובדה מול דעה',first:'לכתוב רק את העובדה',steps:[
+{h:'עובדה מול דעה',ch:7,t:'כתוב רק את העובדה: מה קרה בפועל. אחר כך מה הוספת מעצמך.',inputs:['העובדה (למשל: לא ענה 4 ימים)','הדעה שהוספתי']},
+{h:'לא להוסיף דעה לעובדות',ch:7,t:'אנשים מוטרדים לא מהדברים, אלא מהדעה שלהם עליהם (אפיקטטוס). מה שכתבת בדעה הוא השערה, לא מידע.'},
+{h:'הטלפון המצלצל',ch:12,t:'הדאגה היא צלצול, ואתה לא חייב לענות לה. אם יש פעולה עניינית, זו פעולה ולא תגובה לגירוי.',inputs:['הפעולה הבאה (אם יש)']},
+{h:'דבר אחד בכל פעם',ch:6,t:'כמו שעון חול: גרגר אחד בכל רגע. חזור למשימה שלפניך.'}]},
+anger:{n:'כעס או תסכול',s:'נורה אדומה, ומחילה',first:'לספור לאט עד עשר',steps:[
+{h:'השהיה',ch:12,t:'לפני שאתה מגיב: ספור לאט עד עשר.',timer:10},
+{h:'נורה אדומה',ch:9,t:'הכעס הוא קיטור רגשי שנוצר מתסכול. הבעיה היא לא הקיטור אלא הכיוון: לנתב אותו לפעולה שמקדמת את המטרה.'},
+{h:'הפעולה שמקדמת את המטרה',ch:9,inputs:['מה עושים עכשיו כדי להתקדם']},
+{h:'מחילה טיפולית',ch:10,t:'אם הכעס נשאר: למחוק את החוב לגמרי, כאילו לא היה. מחילה חלקית לא מרפאת. ההאשמה שלך היא שמזיקה לך.'}]},
+cant:{n:'אני לא מסוגל',s:'ארבע השאלות',first:'לכתוב את האמונה',steps:[
+{h:'מה האמונה?',ch:5,inputs:['"אני לא מסוגל ל..." / "זה לא בשבילי..."']},
+{h:'שאלה 1',ch:5,t:'האם יש סיבה רציונלית לאמונה הזו?',inputs:['תשובה']},
+{h:'שאלה 2',ch:5,t:'אולי אני טועה?',inputs:['תשובה']},
+{h:'שאלה 3',ch:5,t:'האם הייתי מגיע לאותה מסקנה לגבי מישהו אחר במצב דומה?',inputs:['תשובה']},
+{h:'שאלה 4',ch:5,t:'למה להמשיך לפעול ולהרגיש כאילו זה נכון, אם אין לכך סיבה טובה?',inputs:['תשובה']},
+{h:'להתווכח ברגש',ch:5,t:'אל תעבור על זה בקלות. אם האמונה שקרית, תתעצבן עליה. כעס מוצדק על אמונה שמשפילה אותך משחרר.'}]},
+load:{n:'עומס',s:'החדר השקט, רגע רגוע',first:'שתי דקות בחדר השקט',steps:[
+{h:'החדר השקט',ch:12,t:'עלה בדמיון לחדר השקט שלך: פשוט ומסודר, צבעים מרגיעים, כורסה, חלון לחוף. שב שם.',timer:120},
+{h:'שעון החול',ch:6,t:'אפשר לעשות רק דבר אחד בכל פעם, כמו גרגר אחד בשעון חול.',inputs:['הדבר האחד עכשיו']},
+{h:'הרפיה תוך כדי עבודה',ch:6,t:'שחרר שרירים מתוחים בלי צורך (כתפיים, לסת, ידיים) תוך כדי מה שאתה עושה.'}]}};
+
+// ---------- עזרים ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmtD=s=>{const d=parse(s);return d.getDate()+'.'+(d.getMonth()+1)};
+const chTag=c=>'<span class="ch">'+(/^\d/.test(String(c))?'פרק ':'')+esc(c)+'</span>';
+let toastT;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)};
+
+// ---------- מצב ושמירה ----------
+const LS='pc-tracker-v1';
+const blank=()=>({meta:{v:1,start:null,onboard:{stuck:'',change:'',tried:'',done:false},target:'',phase:null,theaterMin:10},weeks:{},sos:[],days:{},events:[],stamps:{}});
+let st=blank();
+try{const raw=localStorage.getItem(LS);if(raw)st=Object.assign(blank(),JSON.parse(raw))}catch(e){}
+let db=null,dirty=new Set(),saveT=null,writing=false,syncNote='נשמר על המכשיר · עובד בלי אינטרנט';
+const monthKey=d=>'m-'+d.slice(0,7);
+function touch(part){st.stamps[part]=Date.now();try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){toast('השמירה נכשלה – גבה את הנתונים')}}
+function partBody(p){
+ if(p==='meta')return{meta:st.meta,weeks:st.weeks,sos:st.sos,updatedAt:st.stamps.meta||0};
+ if(p==='events')return{list:st.events,updatedAt:st.stamps.events||0};
+ const m=p.slice(2),days={};Object.keys(st.days).forEach(k=>{if(k.slice(0,7)===m)days[k]=st.days[k]});return{days,updatedAt:st.stamps[p]||0};
+}
+async function flush(){
+ return;
+ writing=true;const parts=[...dirty];dirty.clear();
+ for(const p of parts){try{await db.doc('tracker/'+p).set(JSON.parse(JSON.stringify(partBody(p))))}catch(e){dirty.add(p);if(e&&e.code==='quota_exceeded'){toast('האחסון מלא – גבה את הנתונים')}}}
+ writing=false;syncNote='מסונכרן';renderSync();
+ if(dirty.size){clearTimeout(saveT);saveT=setTimeout(flush,3000)}
+}
+function applyRemote(p,body){
+ if(!body)return false;const local=st.stamps[p]||0;
+ if((body.updatedAt||0)<=local){if(local>(body.updatedAt||0))dirty.add(p);return false}
+ if(p==='meta'){st.meta=Object.assign(blank().meta,body.meta||{});st.weeks=body.weeks||{};st.sos=body.sos||[]}
+ else if(p==='events'){st.events=body.list||[]}
+ else{const m=p.slice(2);Object.keys(st.days).forEach(k=>{if(k.slice(0,7)===m)delete st.days[k]});Object.assign(st.days,body.days||{})}
+ st.stamps[p]=body.updatedAt;return true;
+}
+async function connect(){
+ return;
+ let d=null;try{d=await window.claude.use('db')}catch(e){}
+ if(!d)return;db=d;syncNote='מתחבר…';renderSync();
+ const timer=setTimeout(()=>{syncNote='אין חיבור כרגע – הנתונים נשמרים במכשיר';renderSync()},10000);
+ try{
+  const months=new Set(Object.keys(st.days).map(monthKey));
+  const start=st.meta.start||today();let m=start.slice(0,7)+'-01';
+  while(m<=today()){months.add(monthKey(m));const dd=parse(m);dd.setMonth(dd.getMonth()+1);m=ymd(dd)}
+  const parts=['meta','events',...months];let changed=false;
+  for(const p of parts){const s=await db.doc('tracker/'+p).get();if(s.exists){if(applyRemote(p,s.data()))changed=true}else if(st.stamps[p])dirty.add(p)}
+  // חודשים שקיימים רק בענן ונוצרו לפני תאריך ההתחלה המקומי
+  if(changed){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}render()}
+  clearTimeout(timer);syncNote='מסונכרן';renderSync();flush();
+ }catch(e){clearTimeout(timer);syncNote='שמור במכשיר הזה (הסנכרון לא זמין)';renderSync()}
+}
+function renderSync(){const el=$('sync');if(el)el.textContent=syncNote}
+
+// ---------- חישובים ----------
+const day=d=>st.days[d]||(st.days[d]={c:{}});
+const peekDay=d=>st.days[d]||{c:{}};
+const weekOf=d=>st.meta.start?Math.floor(dayDiff(st.meta.start,d)/7)+1:1;
+const autoPhase=w=>w<=3?1:w<=6?2:w<=9?3:4;
+const curWeek=()=>Math.max(1,weekOf(today()));
+const curPhase=()=>st.meta.phase||autoPhase(curWeek());
+const active=d=>!!peekDay(d).c.theater;
+function activeCount(){return Object.keys(st.days).filter(k=>active(k)&&(!st.meta.start||k>=st.meta.start)).length}
+function streak(){let d=today(),n=0;if(!active(d))d=addDays(d,-1);while(active(d)){n++;d=addDays(d,-1)}return n}
+function weekDays(w){const out=[];if(!st.meta.start)return out;const s=addDays(st.meta.start,(w-1)*7);for(let i=0;i<7;i++)out.push(addDays(s,i));return out}
+function countWeek(w,id){return weekDays(w).filter(d=>peekDay(d).c[id]).length}
+function relaxMin(){return curPhase()===1?5:15}
+const decOfDay=()=>{const n=st.meta.start?Math.max(0,dayDiff(st.meta.start,today())):0;return n%8};
+function checklist(){
+ const p=curPhase(),w=curWeek();
+ const m=[{id:'theater',t:'תיאטרון מנטלי, '+st.meta.theaterMin+' דקות',ch:3,act:'theater',fu:st.meta.theaterMin<30},{id:'shoe',t:'נעל שנייה + החלטה להיום',s:'החלטה '+(decOfDay()+1)+': '+DECISIONS[decOfDay()],ch:7,act:'dec'},{id:'relax',t:'הרפיה, '+relaxMin()+' דקות',ch:4,act:'relax',fu:p===1}];
+ const d=[];
+ if(p===1)d.push({id:'read2',t:'קריאת פרק 2',s:'השבוע: '+countWeek(w,'read2')+' מתוך 3',ch:2});
+ if(p>=2)d.push({id:'before',t:'עשיתי את הדאגות לפני, ואז שחררתי',s:'רק אם היה היום מעשה חשוב',ch:6});
+ if(p>=2)d.push({id:'rww',t:'הרפיה תוך כדי עבודה',s:'כמה פעמים ביום',ch:6});
+ d.push({id:'compl',t:'שלוש מחמאות ישירות',ch:11});
+ if(p>=3)d.push({id:'loud',t:'לדבר בקול רם מהרגיל',ch:11});
+ if(p===4)d.push({id:'rec',t:'הקלטת הצלחה לפני מצב חשוב',ch:14,act:'rec'});
+ const e=[{id:'journal',t:'יומן ערב',s:'הצלחה, כישלון כפועל, אמונה',ch:'5, 8, 10, 14',act:'journal'}];
+ return{m,d,e};
+}
+
+// ---------- ניווט ----------
+let tab='today',sub={book:'chap',more:'eve'},jDate=today(),wSel=null,evEdit=null;
+const ICONS={today:'<path d="M4 12l5 5L20 6"/>',sos:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',book:'<path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2z"/><path d="M9 8h6M9 12h6"/>',progress:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+const TABS=[['today','היום'],['sos','מצב'],['book','הספר'],['progress','מעקב'],['more','עוד']];
+function renderNav(){$('nav').innerHTML=TABS.map(t=>'<button type="button" data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'" aria-current="'+(tab===t[0]?'page':'false')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[t[0]]+'</svg>'+t[1]+'</button>').join('')}
+function render(){renderNav();const v={today:vToday,sos:vSos,book:vBook,progress:vProgress,more:vMore}[tab]();$('app').innerHTML=v+'<div class="sync" id="sync"></div>';renderSync();if(tab==='progress')drawChart()}
+
+// ---------- היום ----------
+function ring(n,of){const r=34,c=2*Math.PI*r,p=Math.min(1,n/of);return '<svg class="ring" viewBox="0 0 84 84" aria-label="'+n+' מתוך '+of+'"><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="#ff5a3c" stroke-width="8" stroke-linecap="'+(p>0?'round':'butt')+'" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 42 42)"/><text x="42" y="40" text-anchor="middle" fill="#fff" font-family="-apple-system,Arial,sans-serif" font-weight="700" font-size="20">'+n+'</text><text x="42" y="57" text-anchor="middle" fill="#fff" font-size="12" opacity=".85">מתוך '+of+'</text></svg>'}
+function itemHtml(it){const on=!!peekDay(today()).c[it.id];return '<div class="item"><button type="button" class="chk'+(on?' on':'')+'" data-chk="'+it.id+'" aria-pressed="'+on+'" aria-label="'+esc(it.t)+'">'+(on?'✓':'')+'</button><div><div class="t">'+esc(it.t)+'</div><div class="s">'+chTag(it.ch)+(it.fu?' <span class="fl">משך התחלתי: פיורי</span>':'')+(it.s?' '+esc(it.s):'')+'</div></div>'+(it.act?'<button type="button" class="btn ghost sm" data-act="'+it.act+'">'+({dec:'קרא',relax:'טיימר',theater:'טיימר',journal:'פתח',rec:'דקה'}[it.act])+'</button>':'<span></span>')+'</div>'}
+function vToday(){
+ const p=PHASES[curPhase()-1],a=activeCount(),L=checklist(),td=today();
+ const th=L.m.find(x=>x.id==='theater'),rest=L.m.filter(x=>x.id!=='theater').concat(L.d,L.e);
+ const back=st.meta.start&&!active(td)&&!active(addDays(td,-1))&&a>0;
+ const tgt=st.meta.target?esc(st.meta.target):'עוד לא כתבת תמונת יעד. <u>לכתוב עכשיו</u>';
+ const of=curPhase()===1?21:Math.max(21,a);
+ return '<div class="card hero"><div class="lbl">תמונת היעד שלי</div><div class="tgt" data-act="target" role="button" tabindex="0">'+tgt+'</div><div class="meta">'+ring(a,of)+'<div><div><span class="pill">שלב '+p.n+': '+esc(p.name)+'</span></div><div style="margin-top:6px">ימי תרגול: '+a+' מתוך '+of+'</div></div></div></div>'+
+ (back?'<div class="card" style="border-color:var(--acc)"><h3>חזרה למסלול</h3><p class="mute" style="margin:4px 0 0">יום שהוחמץ הוא משוב: הוא אומר לתקן כיוון, לא לעצור (פרק 2). ממשיכים מהבוקר הזה.</p></div>':'')+
+ '<div class="card"><div class="sec"><h2>המינימום להיום</h2>'+chTag(3)+'</div>'+itemHtml(th)+
+ '<label for="focus">המצב החשוב של היום (לתיאטרון המנטלי), אם יש</label><input type="text" id="focus" value="'+esc(peekDay(td).focus||'')+'" placeholder="למשל: שיחה חשובה ב-14:00"></div>'+
+ '<div class="card"><h3 style="margin-bottom:4px">יש עוד כמה דקות? אפשר להוסיף</h3>'+rest.map(itemHtml).join('')+'</div>'+
+ '<div class="card" style="background:var(--accSoft);border:0"><h3>איך משתמשים היום</h3><p style="margin:6px 0 0">בוקר: המינימום למעלה. במהלך היום: כפתור "מצב" כשמשהו מקפיץ. ערב: שלוש שורות במחברת, ואם נוח גם ב"עוד", "יומן ערב".</p></div>'+
+ '<div class="card"><h3>השלב הנוכחי: '+esc(p.name)+'</h3><p style="margin:6px 0 0">'+esc(p.focus)+'</p><p class="mute" style="margin:6px 0 0">מדד הצלחה: '+esc(p.metric)+'</p></div>';
+}
+
+// ---------- מצב ----------
+function vSos(){
+ const counts={};st.sos.forEach(r=>counts[r.k]=(counts[r.k]||0)+1);
+ return '<h1 style="margin:4px 0 4px">מה קורה עכשיו?</h1><p class="mute" style="margin:0 0 12px">כל כפתור פותח צעד אחד קודם. הפרטים והפרק מאחורי ההקשה.</p><div class="sos">'+Object.keys(SOS).map(k=>'<button type="button" data-sos="'+k+'"><b>'+esc(SOS[k].n)+'</b><span>'+esc(SOS[k].s)+'</span><span style="display:block;margin-top:4px;color:var(--blue);font-weight:700">'+esc(SOS[k].first)+(counts[k]?' · '+counts[k]+'×':'')+'</span></button>').join('')+'</div>'+
+ '<div class="card" style="margin-top:12px"><h3>אחרונים</h3>'+(st.sos.length?st.sos.slice(-6).reverse().map(r=>'<div class="ev" style="cursor:default"><b>'+esc(SOS[r.k]?SOS[r.k].n:r.k)+' · '+fmtD(r.d)+'</b><span class="mute">'+esc(Object.values(r.notes||{}).filter(Boolean).join(' · ').slice(0,140))+'</span></div>').join(''):'<p class="mute">עדיין לא השתמשת בכפתורי המצב.</p>')+'</div>';
+}
+
+// ---------- יומן ----------
+function seg(name,opts,cur){return '<div class="seg" role="tablist">'+opts.map(o=>'<button type="button" role="tab" data-seg="'+name+'" data-v="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'" aria-selected="'+(cur===o[0])+'">'+o[1]+'</button>').join('')+'</div>'}
+function vEve(){
+ const j=peekDay(jDate).j||{};
+ const ck=(k,t,c)=>'<label class="cb"><input type="checkbox" data-jc="'+k+'"'+(j[k]?' checked':'')+'><span>'+t+' '+chTag(c)+'</span></label>';
+ return '<div class="card"><div class="sec"><h2>ערב</h2><input type="date" id="jDate" value="'+jDate+'" max="'+today()+'" style="width:auto"></div>'+
+ '<p class="mute" style="margin:0 0 6px">הכתיבה במחברת (חצי עמוד). כאן רק מסמנים מה נכתב ומה דלק.</p>'+
+ ck('win','כתבתי הצלחה אחת שבחרתי לזכור','8, 14')+ck('mistake','כתבתי כישלון אחד כפועל: "נכשלתי ב..."','10')+ck('belief','כתבתי אמונה אחת שערערתי','5')+
+ '<label>נורה F.A.I.L.U.R.E שהבחנתי בה היום ותיקנתי מסלול '+chTag('9')+' <span class="fl">סימון אישי</span></label><div class="chips" id="lights">'+[['','אף אחת']].concat(LIGHTS.map((l,i)=>[String(i),l[0]+' '+l[1]])).map(o=>'<button type="button" data-light="'+o[0]+'" class="'+(String(j.light==null?'':j.light)===o[0]?'on':'')+'">'+esc(o[1])+'</button>').join('')+'</div>'+
+ '<label>איך היה היום, 1–5 <span class="fl">סימון אישי</span></label>'+rateRow('day','יום',j.score)+'<details style="margin-top:10px"><summary>לכתוב כאן במקום במחברת (אופציונלי)</summary><label for="jt_w">הצלחה אחת</label><textarea id="jt_w">'+esc(j.tw||'')+'</textarea><label for="jt_f">"נכשלתי ב..."</label><textarea id="jt_f">'+esc(j.tf||'')+'</textarea><label for="jt_b">אמונה שערערתי</label><textarea id="jt_b">'+esc(j.tb||'')+'</textarea></details>'+
+ '<div class="row" style="margin-top:14px"><button type="button" class="btn wide" id="saveJ">שמירה</button></div></div>';
+}
+function vEvents(){
+ const list=st.events.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+ return '<div class="card"><div class="sec"><h2>יומן מצבים חשובים</h2><button type="button" class="btn sm" data-act="newEv">חדש</button></div><p class="mute" style="margin:0 0 6px">לכל מצב חשוב: "לפני" ו"אחרי". הציונים נכנסים לגרף ההתקדמות.</p>'+
+ (list.length?list.map(e=>'<div class="ev" data-ev="'+esc(e.id)+'" role="button" tabindex="0"><b>'+esc(e.title||'ללא כותרת')+'</b><span class="mute">'+fmtD(e.date)+' · '+esc(e.type)+' · ביטחון לפני: '+(e.conf||'–')+' · רוגע אחרי: '+(e.calm||'–')+(e.what?'':' · <span style="color:var(--acc)">חסר "אחרי"</span>')+'</span></div>').join(''):'<p class="mute">עוד אין רשומות. לפני המצב החשוב הבא, פתח רשומה חדשה.</p>')+'</div>';
+}
+function rateRow(name,label,val){return '<div class="rate" role="group" aria-label="'+esc(label)+'"><span>'+esc(label)+'</span>'+[1,2,3,4,5].map(n=>'<button type="button" data-rate="'+name+'" data-n="'+n+'" class="'+(val===n?'on':'')+'" aria-pressed="'+(val===n)+'">'+n+'</button>').join('')+'</div>'}
+function vWeek(){
+ const w=wSel||curWeek(),r=st.weeks[w]||{},p=autoPhase(w);
+ const opts=[];for(let i=1;i<=Math.max(12,curWeek());i++)opts.push('<option value="'+i+'"'+(i===w?' selected':'')+'>שבוע '+i+'</option>');
+ const act=weekDays(w).filter(active).length;
+ return '<div class="card"><div class="sec"><h2>סקירה שבועית</h2><select id="wSel" style="width:auto">'+opts.join('')+'</select></div>'+
+ '<p class="mute" style="margin:0">ימים פעילים השבוע: '+act+' מתוך 7'+(p===1?' · קריאת פרק 2: '+countWeek(w,'read2')+' מתוך 3':'')+'</p>'+
+ '<label>הערכה עצמית: S.U.C.C.E.S.S '+chTag(8)+' <span class="fl">כלי של התוכנית, לא של הספר</span></label>'+SUCC.map((s,i)=>rateRow('s'+i,s[0]+' · '+s[1],(r.s||[])[i])).join('')+
+ (p>=3||r.shadow?'<label><input type="checkbox" id="w_sh"'+(r.shadow?' checked':'')+' style="width:22px;height:22px;vertical-align:middle"> אימון צללים בוצע השבוע '+chTag(13)+'</label>':'')+
+ (p>=3?'<label><input type="checkbox" id="w_gun"'+(r.gun?' checked':'')+' style="width:22px;height:22px;vertical-align:middle"> פגישה עם "אקדח ריק" '+chTag(13)+'</label>':'')+
+ '<label class="cb"><input type="checkbox" id="w_wr"'+(r.written?' checked':'')+'><span>כתבתי במחברת: מה עבד, מה תקע אותי, משימה לשבוע הבא</span></label>'+
+ '<label class="cb"><input type="checkbox" id="w_ph"'+(r.photo?' checked':'')+'><span>צילמתי את עמוד הסקירה ושלחתי למנטור</span></label>'+
+ '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="saveW">שמירה</button><button type="button" class="btn ghost" data-act="summary">סיכום להעתקה</button></div></div>';
+}
+
+// ---------- התקדמות ----------
+function vProgress(){
+ const a=activeCount(),rl=Object.keys(st.days).filter(k=>peekDay(k).c.relax).length,cw=curWeek();
+ const wk=[];for(let i=1;i<=12;i++)wk.push(weekDays(i).filter(active).length);
+ const lc=LIGHTS.map(()=>0);Object.values(st.days).forEach(d=>{if(d.j&&d.j.light!==''&&d.j.light!=null)lc[+d.j.light]++});
+ const lmax=Math.max(1,...lc);
+ const ev=st.events.length,sosN=st.sos.length;
+ const heatRows=SUCC.map((x,i)=>'<tr><th>'+x[0]+'</th>'+Array.from({length:12},(_,k)=>{const v=((st.weeks[k+1]||{}).s||[])[i];return '<td style="background:'+(v?'color-mix(in srgb,var(--blue) '+(v*18)+'%,transparent)':'var(--soft)')+'">'+(v||'')+'</td>'}).join('')+'</tr>').join('');
+ return '<div class="card"><h2 style="margin-bottom:10px">התקדמות</h2><div class="stats"><div class="stat"><b>'+a+'</b><span>ימים פעילים</span></div><div class="stat"><b>'+rl+'</b><span>ימי הרפיה</span></div><div class="stat"><b>'+Math.min(a,21)+'/21</b><span>ימי תרגול</span></div><div class="stat"><b>'+ev+'</b><span>מצבים חשובים</span></div><div class="stat"><b>'+sosN+'</b><span>כפתורי מצב</span></div><div class="stat"><b>'+cw+'/12</b><span>שבוע</span></div></div></div>'+
+ '<div class="card"><h3>ימים פעילים לפי שבוע</h3><p class="mute" style="margin:2px 0 8px">מתוך 7. הכתום הוא השבוע הנוכחי.</p><div class="weeks">'+wk.map((v,i)=>'<div class="'+(i+1===cw?'cur':'')+'" style="height:'+(v/7*100)+'%" title="שבוע '+(i+1)+': '+v+'"></div>').join('')+'</div><div class="wlbl">'+wk.map((v,i)=>'<span>'+(i+1)+'</span>').join('')+'</div></div>'+
+ '<div class="card"><h3>ביטחון לפני ורוגע אחרי מצבים חשובים</h3><p class="mute" style="margin:2px 0 4px"><span style="color:var(--blue);font-weight:700">● ביטחון לפני</span> · <span style="color:var(--acc);font-weight:700">● רוגע אחרי</span> (1–5)</p><div class="fig"><svg id="chart" role="img" aria-label="גרף ציוני ביטחון ורוגע"></svg></div></div>'+
+ '<div class="card"><h3>נורות שהבחנתי בהן ותיקנתי '+chTag(9)+' <span class="fl">סימון אישי</span></h3>'+LIGHTS.map((l,i)=>'<div class="hrow"><span>'+l[0]+' '+esc(l[1])+'</span><div class="bar"><i style="width:'+(lc[i]/lmax*100)+'%"></i></div><b>'+lc[i]+'</b></div>').join('')+'</div>'+
+ '<div class="card"><h3>S.U.C.C.E.S.S לפי שבוע '+chTag(8)+' <span class="fl">הערכה אישית</span></h3><div class="scroll" style="overflow-x:auto"><table class="heat"><tr><th></th>'+Array.from({length:12},(_,k)=>'<th>'+(k+1)+'</th>').join('')+'</tr>'+heatRows+'</table></div></div>';
+}
+function drawChart(){
+ const s=$('chart');if(!s)return;
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pts=st.events.filter(e=>e.conf||e.calm).sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));
+  if(!pts.length){s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">הגרף יתמלא אחרי רשומות ביומן המצבים</text>';return}
+  const L=28,R=12,T=12,B=26,n=pts.length,x=i=>n===1?(L+W-R)/2:W-R-(i/(n-1))*(W-L-R),y=v=>T+(5-v)/4*(H-T-B);
+  let g='';for(let v=1;v<=5;v++)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" opacity=".12"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" font-size="12" fill="currentColor" opacity=".6" text-anchor="end">'+v+'</text>';
+  const line=(k,c)=>{const p=pts.map((e,i)=>e[k]?[x(i),y(e[k])]:null).filter(Boolean);if(!p.length)return '';return '<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+p.map(q=>q.join(',')).join(' ')+'"/>'+p.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="'+c+'"/>').join('')};
+  const lbl=W<420?'':pts.map((e,i)=>(i===0||i===n-1)?'<text x="'+x(i)+'" y="'+(H-6)+'" font-size="12" text-anchor="middle" fill="currentColor" opacity=".6">'+fmtD(e.date)+'</text>':'').join('');
+  s.innerHTML=g+line('conf','var(--blue)')+line('calm','#ff5a3c')+lbl};
+ draw();if(window.ResizeObserver){if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s)}
+}
+
+// ---------- עוד ----------
+function vMore(){const s=sub.more;return seg('more',[['eve','יומן ערב'],['ev','מצבים'],['week','שבועי'],['help','הוראות'],['set','הגדרות']],s)+(s==='eve'?vEve():s==='ev'?vEvents():s==='week'?vWeek():s==='help'?vHelp():vSet())}
+function vBook(){const s=sub.book;return seg('book',[['chap','15 הפרקים'],['lib','תרגילים'],['plan','התוכנית']],s)+(s==='chap'?vChap():s==='lib'?vLib():vPlan())}
+function vChap(){return '<div class="card"><h2 style="margin-bottom:4px">הספר, פרק אחר פרק</h2><p class="mute" style="margin:0 0 6px">"פסיכו-קיברנטיקה", מקסוול מלטץ\'. הנה מה שהספר אומר, ואיפה מתרגלים.</p>'+BOOK.map(b=>'<details><summary><span>'+b[0]+'. '+esc(b[1])+'</span></summary><p style="margin:2px 0 8px">'+esc(b[2])+'</p>'+(b[3]&&LIB.find(x=>x.id===b[3])?'<button type="button" class="btn ghost sm" data-lib="'+b[3]+'">לתרגיל: '+esc(LIB.find(x=>x.id===b[3]).n)+'</button>':'')+'</details>').join('')+'<p class="mute" style="margin-top:10px">תוספות של מאט פיורי במהדורה הזו מסומנות <span class="fl">פיורי</span> כשאפשר להוכיח שהן שלו (משך תרגול קצר, הקדמה ואחרית דבר). כלים שהם של האפליקציה ולא של הספר מסומנים <span class="fl">סימון אישי</span>.</p></div>'}
+function vHelp(){return '<div class="card"><h2 style="margin-bottom:6px">הוראות שימוש</h2>'+
+ '<h3>החלוקה</h3><p style="margin:4px 0 10px">הכתיבה במחברת. האפליקציה: טיימרים לדמיון והרפיה, סימון, כפתורי מצב ומעקב.</p>'+
+ '<h3>יום מינימום</h3><p style="margin:4px 0 10px">תיאטרון מנטלי (פרק 3) בלבד. זה יום תרגול. כל השאר הוא תוספת כשיש זמן.</p>'+
+ '<h3>במחברת, ביום</h3><ul style="margin:4px 0 10px;padding-inline-start:20px"><li>בוקר, בשבוע הראשון: משפט אחד של תמונת היעד (פרק 2).</li><li>ערב: הצלחה אחת (פרקים 8, 14), כישלון אחד כפועל "נכשלתי ב..." (פרק 10), ואמונה אחת שערערת (פרק 5).</li></ul>'+
+ '<h3>במהלך היום</h3><p style="margin:4px 0 10px">כשמשהו מקפיץ או מלחיץ: לשונית "מצב", כפתור אחד, צעד אחד.</p>'+
+ '<h3>יום שהוחמץ</h3><p style="margin:4px 0 10px">לא מאפס כלום. הוא משוב שאומר לתקן כיוון (פרק 2). חוזרים מחר.</p>'+
+ '<h3>התקדמות</h3><p style="margin:4px 0 10px">שגרת 21 הימים היא מההקדמה ומפרק 7. "ימי תרגול מתוך 21" סופר ימים שבהם נעשה תיאטרון מנטלי.</p>'+
+ '<h3>גיבוי</h3><p style="margin:4px 0 0">הנתונים נשמרים על הטלפון בלבד. פעם בשבוע: "הגדרות", "גיבוי JSON".</p></div>'}
+function vPlan(){const cp=curPhase();return '<div class="card"><h2>התוכנית: 12 שבועות</h2>'+PHASES.map(p=>'<div class="phase'+(p.n===cp?' cur':'')+'"><h3>שלב '+p.n+': '+esc(p.name)+(p.n===cp?' <span class="ch" style="color:var(--acc)">עכשיו</span>':'')+'</h3><div class="mute">'+esc(p.w)+' · '+esc(p.ch)+'</div><p style="margin:6px 0">'+esc(p.focus)+'</p><ul>'+p.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul><div class="mute">מדד הצלחה: '+esc(p.metric)+'</div></div>').join('')+
+ '<h3 style="margin-top:16px">השגרה היומית</h3><ul><li><b>בוקר:</b> נעל שנייה ושמונה ההחלטות (7), הרפיה (4), תיאטרון מנטלי (3).</li><li><b>במהלך היום:</b> כפתורי המצב, לפי מה שקורה, והרפיה תוך כדי עבודה (פרק 6).</li><li><b>ערב:</b> במחברת: הצלחה, כישלון כפועל, אמונה. באפליקציה: סימון.</li><li><b>שבועי:</b> ציוני S.U.C.C.E.S.S, ומשלב 3 אימון צללים.</li></ul><p class="mute">הספר ממליץ על 30 דקות לתיאטרון המנטלי ו-30 להרפיה. ההתחלה הקצרה (5–10 דקות) היא הערה של פיורי <span class="fl">פיורי</span>. אפשר להאריך בהגדרות.</p></div>'}
+function vLib(){return '<div class="card"><h2 style="margin-bottom:6px">ספריית תרגילים</h2>'+LIB.map(x=>'<details id="lib-'+x.id+'"><summary><span>'+esc(x.n)+'</span>'+chTag(x.ch)+'</summary><div class="mute">מתי: '+esc(x.when)+'</div><ol>'+x.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(x.fu?'<p style="margin:0 0 8px"><span class="fl">פיורי</span> '+esc(x.fu)+'</p>':'')+'</details>').join('')+'</div>'}
+function vSet(){
+ const o=st.meta.onboard;
+ return '<div class="card"><h2>הגדרות</h2>'+
+ '<label for="s_tgt">תמונת היעד (משפט אחד, מועתק מהמחברת)</label><input type="text" id="s_tgt" value="'+esc(st.meta.target)+'">'+
+ '<label for="s_start">תאריך התחלה</label><input type="date" id="s_start" value="'+esc(st.meta.start||today())+'">'+
+ '<label for="s_ph">שלב</label><select id="s_ph"><option value="">אוטומטי לפי שבוע (עכשיו: '+autoPhase(curWeek())+')</option>'+PHASES.map(p=>'<option value="'+p.n+'"'+(st.meta.phase===p.n?' selected':'')+'>שלב '+p.n+': '+esc(p.name)+'</option>').join('')+'</select>'+
+ '<label for="s_th">משך תיאטרון מנטלי ביום</label><select id="s_th">'+[10,15,20,30].map(n=>'<option value="'+n+'"'+(st.meta.theaterMin===n?' selected':'')+'>'+n+' דקות'+(n===30?' (המלצת הספר)':'')+'</option>').join('')+'</select>'+
+ 
+ '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="saveS">שמירה</button></div></div>'+
+ '<div class="card"><h3>התקנה על האייפון</h3><p class="mute" style="margin:4px 0 0">בספארי: כפתור השיתוף ← "הוסף למסך הבית". אחרי זה האפליקציה נפתחת מהמסך הבית ועובדת גם בלי אינטרנט. הנתונים נשמרים על המכשיר בלבד, אז כדאי לגבות אחת לשבוע.</p></div><div class="card"><h3>ייצוא וגיבוי</h3><p class="mute">הסיכום השבועי מיועד להדבקה בשיחה עם המנטור, יחד עם צילום עמוד הסקירה מהמחברת.</p><div class="row"><button type="button" class="btn ghost" data-act="summary">סיכום שבועי להעתקה</button><button type="button" class="btn ghost" data-act="backup">גיבוי JSON</button><button type="button" class="btn ghost" data-act="import">ייבוא</button></div></div>';
+}
+
+// ---------- שכבות ----------
+function openOv(html){$('ovm').innerHTML=html;$('ov').classList.add('show');$('ov').scrollTop=0;document.body.style.overflow='hidden';const f=$('ovm').querySelector('h1,h2');if(f){f.setAttribute('tabindex','-1');f.focus()}}
+function closeOv(){stopTimer();$('ov').classList.remove('show');document.body.style.overflow='';render()}
+const closeBtn='<button type="button" class="btn ghost sm" data-ov="close" style="float:left">סגירה</button>';
+
+// טיימר
+let tm=null,actx=null;
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+1.2);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+1.3)}catch(e){}}
+function startTimer(sec,onDone){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}stopTimer();const end=Date.now()+sec*1000;const tick=()=>{const left=Math.max(0,Math.round((end-Date.now())/1000));const el=$('tmv');if(el)el.textContent=Math.floor(left/60)+':'+pad(left%60);const b=$('tmb');if(b)b.style.width=(100-left/sec*100)+'%';if(left<=0){stopTimer();beep();onDone&&onDone()}};tick();tm=setInterval(tick,250)}
+function stopTimer(){if(tm){clearInterval(tm);tm=null}}
+function timerOv(title,chap,body,opts,dur,onDone,fu){
+ openOv(closeBtn+'<h1>'+esc(title)+'</h1><div style="margin:4px 0 10px">'+chTag(chap)+(fu?' <span class="fl">משך התחלתי: פיורי</span>':'')+'</div>'+body+
+ (opts?'<div class="chips" style="margin:10px 0" id="durs">'+opts.map(n=>'<button type="button" data-dur="'+n+'" class="'+(n===dur?'on':'')+'">'+n+' דק׳</button>').join('')+'</div>':'')+
+ '<div class="timer" id="tmv">'+dur+':00</div><div class="bar"><i id="tmb" style="width:0"></i></div><div class="row" style="margin-top:16px"><button type="button" class="btn wide" id="tmGo">התחלה</button></div><div class="row" style="margin-top:8px"><button type="button" class="btn ghost wide" id="tmDone">סיימתי</button></div>');
+ let d=dur;
+ $('ovm').onclick=e=>{const b=e.target.closest('[data-dur]');if(b){d=+b.dataset.dur;$('durs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('tmv').textContent=d+':00';$('tmb').style.width='0';stopTimer()}
+  if(e.target.id==='tmGo'){e.target.textContent='מתחיל מחדש';startTimer(d*60,()=>{$('tmv').textContent='✓';onDone&&onDone();toast('הזמן הסתיים')})}
+  if(e.target.id==='tmDone'){onDone&&onDone();closeOv();toast('נרשם')}
+  if(e.target.dataset.ov==='close')closeOv()};
+}
+function markDone(id){day(today()).c[id]=1;touch(monthKey(today()))}
+function openTheater(){
+ const f=peekDay(today()).focus;
+ timerOv('תיאטרון מנטלי',3,'<p class="big">עיניים עצומות. מסך קולנוע גדול, ועליו אתה – פועל ומגיב בדיוק כמו שאתה רוצה. מראות, קולות, פרטים.</p><div class="card" style="background:var(--soft);border:0"><div class="mute">תמונת היעד</div><b>'+esc(st.meta.target||'—')+'</b>'+(f?'<div class="mute" style="margin-top:6px">המצב של היום</div><b>'+esc(f)+'</b>':'')+'</div><p class="mute">לא "מחר אתנהג כך", אלא "עכשיו אני מדמיין". אפשר לפתוח בזיכרון של הצלחה קטנה.</p>',[10,15,20,30],st.meta.theaterMin,()=>markDone('theater'),st.meta.theaterMin<30);
+}
+function openRelax(){
+ let k=0;const body=()=>'<div class="chips" id="rimg">'+RELAX.map((r,i)=>'<button type="button" data-ri="'+i+'" class="'+(i===k?'on':'')+'">'+r[0]+'</button>').join('')+'</div><p class="big" id="rtxt" style="margin-top:10px">'+esc(RELAX[k][1])+'</p>';
+ const m=relaxMin();
+ timerOv('הרפיה',4,body(),[5,10,15,20,30],m,()=>markDone('relax'),m<30);
+ $('rimg').addEventListener('click',e=>{const b=e.target.closest('[data-ri]');if(!b)return;e.stopPropagation();k=+b.dataset.ri;$('rimg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('rtxt').textContent=RELAX[k][1]});
+}
+function openRec(){timerOv('הקלטת הצלחה',14,'<p class="big">חזור להצלחה מהעבר, אפילו קטנה. חווה אותה מחדש בכל הפרטים עד שהתחושה עולה. אחר כך חשוב על המצב שלפניך, עם התחושה הזו.</p>',null,1,()=>markDone('rec'))}
+function openDec(){openOv(closeBtn+'<h1>שמונה ההחלטות</h1><div style="margin:4px 0 6px">'+chTag(7)+'</div><p class="mute">קודם נעלת את הנעל השנייה? זו התזכורת לשינוי.</p><ol class="dec">'+DECISIONS.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ol><button type="button" class="btn wide" id="decOk">קראתי</button>');$('ovm').onclick=e=>{if(e.target.id==='decOk'){markDone('shoe');closeOv();toast('נרשם')}if(e.target.dataset.ov==='close')closeOv()}}
+function openTarget(){openOv(closeBtn+'<h1>תמונת היעד</h1><p class="mute">משפט אחד: איך נראה האדם שאתה רוצה להיות. בהווה, כאילו זה כבר קיים (פרק 2).</p><textarea id="tg" style="min-height:120px">'+esc(st.meta.target)+'</textarea><button type="button" class="btn wide" id="tgOk" style="margin-top:12px">שמירה</button>');$('ovm').onclick=e=>{if(e.target.id==='tgOk'){st.meta.target=$('tg').value.trim();touch('meta');closeOv();toast('נשמר')}if(e.target.dataset.ov==='close')closeOv()}}
+
+// מצבים
+function openSos(k){
+ const f=SOS[k];let i=0;const notes={};
+ const show=()=>{const s=f.steps[i];
+  $('ovm').innerHTML=closeBtn+'<div class="step">'+esc(f.n)+' · שלב '+(i+1)+' מתוך '+f.steps.length+'</div><h1>'+esc(s.h)+'</h1><div style="margin:6px 0 10px">'+chTag(s.ch)+'</div>'+(s.t?'<p class="big">'+esc(s.t)+'</p>':'')+
+  (s.timer?'<div class="timer" id="tmv">'+Math.floor(s.timer/60)+':'+pad(s.timer%60)+'</div><div class="bar"><i id="tmb" style="width:0"></i></div><div class="row" style="margin:12px 0"><button type="button" class="btn ghost wide" id="sGo">הפעלת טיימר</button></div>':'')+
+  (s.inputs&&s.inputs.length?'<div class="note">במחברת (כרטיס מצב):<br>'+s.inputs.map(l=>'• '+esc(l)).join('<br>')+'</div>':'')+
+  '<div class="row" style="margin-top:16px">'+(i>0?'<button type="button" class="btn ghost" id="sBack">הקודם</button>':'')+'<button type="button" class="btn" id="sNext" style="flex:1">'+(i===f.steps.length-1?'סיום':'הבא')+'</button></div>'+
+  (i===f.steps.length-1&&k==='pre'?'<button type="button" class="btn ghost wide" id="sEv" style="margin-top:8px">סיום ופתיחת רשומה ביומן המצבים</button>':'');
+  $('ov').scrollTop=0;const h=$('ovm').querySelector('h1');h.setAttribute('tabindex','-1');h.focus()};
+ const grab=()=>{};
+ const finish=(toEv)=>{grab();const out={};Object.keys(notes).forEach(key=>{if(notes[key]){const[a,b]=key.split('_');out[f.steps[a].inputs[b]]=notes[key]}});st.sos.push({d:today(),k,notes:out});if(st.sos.length>400)st.sos=st.sos.slice(-400);touch('meta');
+  if(toEv){stopTimer();$('ov').classList.remove('show');document.body.style.overflow='';tab='more';sub.more='ev';newEvent('')}else{closeOv();toast('נרשם. כל הכבוד על העצירה')}};
+ openOv('');show();
+ $('ovm').onclick=e=>{const id=e.target.id;
+  if(e.target.dataset.ov==='close'){grab();closeOv();return}
+  if(id==='sGo'){e.target.textContent='מתחיל מחדש';const s=f.steps[i];startTimer(s.timer,()=>{$('tmv').textContent='✓'})}
+  if(id==='sBack'){grab();stopTimer();i--;show()}
+  if(id==='sNext'){grab();stopTimer();if(i<f.steps.length-1){i++;show()}else finish(false)}
+  if(id==='sEv')finish(true)};
+}
+
+// יומן מצבים
+function newEvent(worst){const e={id:'e'+Date.now().toString(36),date:today(),type:'פגישה',title:'',picture:'',worst:worst||'',conf:0,what:'',react:'',calm:0,principle:''};openEvent(e,true)}
+function openEvent(e0,isNew){
+ const e=Object.assign({},e0);
+ const html=()=>closeBtn+'<h1>'+(isNew?'מצב חדש':'עריכת מצב')+'</h1>'+
+ '<label for="e_t">מה/מי</label><input type="text" id="e_t" value="'+esc(e.title)+'" placeholder="למשל: שיחה חשובה, פגישה, החלטה">'+
+ '<div class="row"><div style="flex:1"><label for="e_d">תאריך</label><input type="date" id="e_d" value="'+esc(e.date)+'"></div><div style="flex:1"><label for="e_ty">סוג</label><select id="e_ty">'+['פגישה','שיחה','אירוע','החלטה','אחר'].map(t=>'<option'+(t===e.type?' selected':'')+'>'+t+'</option>').join('')+'</select></div></div>'+
+ '<h2 style="margin-top:16px">לפני</h2><div class="note">במחברת: התמונה הרצויה '+chTag(3)+' · מה הגרוע ביותר שיכול לקרות '+chTag(13)+'</div>'+
+ '<label>ציון ביטחון לפני</label>'+rateRow('conf','ביטחון',e.conf)+
+ '<h2 style="margin-top:16px">אחרי</h2><div class="note">במחברת: מה קרה, איך הגבתי</div><label class="cb"><input type="checkbox" id="e_dn"'+(e.what?' checked':'')+'><span>סיימתי את ה"אחרי" במחברת</span></label>'+
+ '<label>ציון רוגע אחרי</label>'+rateRow('calm','רוגע',e.calm)+
+ '<label for="e_pr">איזה עיקרון עבד</label><select id="e_pr"><option value="">—</option>'+PRINC.map(p=>'<option'+(p===e.principle?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>'+
+ '<div class="row" style="margin-top:16px"><button type="button" class="btn" id="eSave" style="flex:1">שמירה</button>'+(isNew?'':'<button type="button" class="btn ghost" id="eDel">מחיקה</button>')+'</div>';
+ const grab=()=>{e.title=$('e_t').value.trim();e.date=$('e_d').value||today();e.type=$('e_ty').value;e.what=$('e_dn').checked?'1':'';e.principle=$('e_pr').value};
+ openOv(html());let delArm=false;
+ $('ovm').onclick=ev=>{const t=ev.target;
+  if(t.dataset.ov==='close'){closeOv();return}
+  const r=t.closest('[data-rate]');if(r){grab();e[r.dataset.rate]=+r.dataset.n;const y=$('ov').scrollTop;$('ovm').innerHTML=html();$('ov').scrollTop=y;return}
+  if(t.id==='eSave'){grab();const i=st.events.findIndex(x=>x.id===e.id);if(i>=0)st.events[i]=e;else st.events.push(e);touch('events');closeOv();toast('נשמר')}
+  if(t.id==='eDel'){if(!delArm){delArm=true;t.textContent='לחץ שוב למחיקה';return}st.events=st.events.filter(x=>x.id!==e.id);touch('events');closeOv();toast('נמחק')}};
+}
+
+// סיכום, גיבוי
+function summary(){
+ const w=wSel||curWeek(),days=weekDays(w),r=st.weeks[w]||{},p=PHASES[autoPhase(w)-1];
+ const cnt=id=>days.filter(d=>peekDay(d).c[id]).length;
+ const evs=st.events.filter(e=>days.includes(e.date)),avg=k=>{const v=evs.map(e=>e[k]).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–'};
+ const sos={};st.sos.filter(x=>days.includes(x.d)).forEach(x=>sos[x.k]=(sos[x.k]||0)+1);
+ const lights={};days.forEach(d=>{const j=peekDay(d).j;if(j&&j.light!==''&&j.light!=null){const n=LIGHTS[+j.light][0]+' '+LIGHTS[+j.light][1];lights[n]=(lights[n]||0)+1}});
+ const sc=(r.s||[]).map((v,i)=>v?[SUCC[i][0]+' '+SUCC[i][1],v]:null).filter(Boolean).sort((a,b)=>a[1]-b[1]);
+ const prs={};evs.forEach(e=>{if(e.principle)prs[e.principle]=(prs[e.principle]||0)+1});
+ const fmt=o=>Object.keys(o).length?Object.entries(o).map(([k,v])=>k+' ×'+v).join(', '):'אין';
+ return ['סיכום שבוע '+w+' ('+(days[0]?fmtD(days[0])+'–'+fmtD(days[6]):'')+') · שלב '+p.n+': '+p.name,
+ 'ימים פעילים (תיאטרון מנטלי): '+cnt('theater')+'/7 · הרפיה: '+cnt('relax')+'/7 · שמונה ההחלטות: '+cnt('shoe')+'/7 · יומן ערב: '+cnt('journal')+'/7',
+ (p.n===1?'קריאת פרק 2: '+cnt('read2')+'/3 · ':'')+'מחמאות: '+cnt('compl')+'/7'+(p.n>=3?' · קול רם: '+cnt('loud')+'/7':''),
+ 'סה״כ ימי תרגול: '+activeCount(),
+ 'מצבים חשובים: '+evs.length+' · ביטחון לפני (ממוצע): '+avg('conf')+' · רוגע אחרי: '+avg('calm'),
+ 'עקרונות שעבדו: '+fmt(prs),
+ 'כפתורי מצב: '+fmt(Object.fromEntries(Object.entries(sos).map(([k,v])=>[SOS[k]?SOS[k].n:k,v]))),
+ 'נורות שהבחנתי בהן ותיקנתי: '+fmt(lights),
+ 'S.U.C.C.E.S.S: '+(sc.length?'הכי נמוך – '+sc.slice(0,2).map(x=>x[0]+' '+x[1]).join(', ')+' · הכי גבוה – '+sc.slice(-2).map(x=>x[0]+' '+x[1]).join(', '):'לא דורג'),
+ (p.n>=3?'אימון צללים: '+(r.shadow?'כן':'לא')+' · אקדח ריק: '+(r.gun?'כן':'לא'):''),
+ 'סקירה כתובה במחברת: '+(r.written?'כן':'לא')+' · צולמה ונשלחה: '+(r.photo?'כן':'לא')].filter(Boolean).join('\n');
+}
+function copyOv(title,text,hint){openOv(closeBtn+'<h1>'+esc(title)+'</h1><p class="mute">'+esc(hint)+'</p><textarea id="cpt" style="min-height:300px;font-size:15px" readonly>'+esc(text)+'</textarea><button type="button" class="btn wide" id="cpy" style="margin-top:12px">העתקה</button>');
+ $('ovm').onclick=async e=>{if(e.target.dataset.ov==='close')closeOv();if(e.target.id==='cpy'){try{await navigator.clipboard.writeText(text);toast('הועתק')}catch(x){$('cpt').select();toast('סמן והעתק ידנית')}}}}
+function importOv(){openOv(closeBtn+'<h1>ייבוא גיבוי</h1><p class="mute">הדבק כאן קובץ גיבוי JSON. הייבוא מחליף את כל הנתונים הנוכחיים.</p><textarea id="imp" style="min-height:240px"></textarea><button type="button" class="btn acc wide" id="impGo" style="margin-top:12px">ייבוא</button>');
+ let arm=false;$('ovm').onclick=e=>{if(e.target.dataset.ov==='close')closeOv();if(e.target.id==='impGo'){let o;try{o=JSON.parse($('imp').value)}catch(x){toast('הטקסט אינו JSON תקין');return}if(!o||!o.meta){toast('זה לא קובץ גיבוי של המערכת');return}if(!arm){arm=true;e.target.textContent='לחץ שוב לאישור ההחלפה';return}
+  st=Object.assign(blank(),o);st.stamps={};touch('meta');touch('events');Object.keys(st.days).map(monthKey).forEach(m=>touch(m));closeOv();toast('יובא')}}}
+
+// אונבורדינג
+function onboarding(){
+ const o=st.meta.onboard,steps=[
+ {h:'ברוך הבא, דודו',t:'זו האפליקציה שמלווה את המחברת: טיימרים להרפיה ולתיאטרון מנטלי, כפתורי מצב, מעקב והתקדמות. את הכתיבה עושים במחברת. לפני שמתחילים: תאריך התחלה ותמונת יעד.',f:'<label for="ob">תאריך התחלה</label><input type="date" id="ob" value="'+esc(st.meta.start||today())+'">',k:'start'},
+ {h:'תמונת היעד',t:'המשפט מהמחברת, בהווה, כאילו זה כבר קיים (פרק 2). אפשר להעתיק אותו לכאן, והוא יוצג לך כל בוקר. אפשר גם להשאיר ריק ולמלא אחר כך.',k:'target',ph:'למשל: אני רגוע, ברור ונינוח בכל מצב, ופועל כפי שאני רוצה.'}];
+ let i=0;
+ const show=()=>{const s=steps[i];const val=s.k==='target'?st.meta.target:o[s.k];
+  $('ovm').innerHTML='<div class="step">'+(i+1)+' מתוך '+steps.length+'</div><h1>'+esc(s.h)+'</h1><p class="big">'+esc(s.t)+'</p>'+(s.f||'<textarea id="ob" style="min-height:110px" placeholder="'+esc(s.ph||'')+'">'+esc(val||'')+'</textarea>')+
+  '<div class="row" style="margin-top:16px">'+(i>0?'<button type="button" class="btn ghost" id="obB">הקודם</button>':'')+'<button type="button" class="btn" id="obN" style="flex:1">'+(i===steps.length-1?'בוא נתחיל':'הבא')+'</button></div>'+(i>0&&i<steps.length-1?'<button type="button" class="btn ghost wide" id="obS" style="margin-top:8px">אענה אחר כך</button>':'');
+  const h=$('ovm').querySelector('h1');h.setAttribute('tabindex','-1');h.focus()};
+ const grab=()=>{const s=steps[i],v=$('ob').value;if(s.k==='start')st.meta.start=v||today();else if(s.k==='target')st.meta.target=v.trim();};
+ openOv('');show();
+ $('ovm').onclick=e=>{const id=e.target.id;if(id==='obB'){grab();i--;show()}if(id==='obN'||id==='obS'){if(id==='obN')grab();if(i<steps.length-1){i++;show()}else{o.done=true;touch('meta');closeOv();toast('שלב 1 מתחיל. בהצלחה')}}};
+}
+
+// ---------- אירועים ----------
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}});
+$('app').addEventListener('click',e=>{
+ const t=e.target;
+ const c=t.closest('[data-chk]');if(c){const d=day(today()),id=c.dataset.chk;if(d.c[id])delete d.c[id];else d.c[id]=1;touch(monthKey(today()));render();if(id==='theater'&&d.c[id]&&activeCount()===21)toast('21 יום! שגרת הבסיס הושלמה');return}
+ const a=t.closest('[data-act]');if(a){const k=a.dataset.act;
+  if(k==='theater')openTheater();else if(k==='relax')openRelax();else if(k==='dec')openDec();else if(k==='rec')openRec();else if(k==='target')openTarget();
+  else if(k==='journal'){tab='more';sub.more='eve';jDate=today();render();window.scrollTo(0,0)}
+  else if(k==='newEv')newEvent('');else if(k==='summary')copyOv('סיכום שבועי',summary(),'להדבקה בשיחה עם המנטור יחד עם צילום עמוד הסקירה.');
+  else if(k==='backup')copyOv('גיבוי JSON',JSON.stringify(st),'שמור את הטקסט הזה במקום בטוח. אפשר לייבא אותו בחזרה.');
+  else if(k==='import')importOv();return}
+ const tb=t.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
+ const lb=t.closest('[data-lib]');if(lb){sub.book='lib';render();const d=document.getElementById('lib-'+lb.dataset.lib);if(d){d.open=true;d.scrollIntoView()}return}
+ const so=t.closest('[data-sos]');if(so){openSos(so.dataset.sos);return}
+ const sg=t.closest('[data-seg]');if(sg){if(sg.dataset.seg==='more'&&sub.more==='week'&&sg.dataset.v!=='week')wSel=null;sub[sg.dataset.seg]=sg.dataset.v;render();return}
+ const ev=t.closest('[data-ev]');if(ev){const x=st.events.find(q=>q.id===ev.dataset.ev);if(x)openEvent(x,false);return}
+ const lt=t.closest('[data-light]');if(lt){$('lights').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===lt));return}
+ const rt=t.closest('[data-rate]');if(rt){rt.parentNode.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===rt);b.setAttribute('aria-pressed',b===rt)});return}
+ if(t.id==='saveJ'){const d=day(jDate),on=$('lights').querySelector('.on'),sc=document.querySelector('[data-rate="day"].on');const g=k=>{const e=document.querySelector('[data-jc="'+k+'"]');return e&&e.checked?1:0};const tv=id=>($(id)?$(id).value.trim():'');d.j={win:g('win'),mistake:g('mistake'),belief:g('belief'),light:on?on.dataset.light:'',score:sc?+sc.dataset.n:0,tw:tv('jt_w'),tf:tv('jt_f'),tb:tv('jt_b')};d.c.journal=1;touch(monthKey(jDate));toast('היומן נשמר');return}
+ if(t.id==='saveW'){const w=wSel||curWeek(),s=SUCC.map((_,i)=>{const b=document.querySelector('[data-rate="s'+i+'"].on');return b?+b.dataset.n:0});st.weeks[w]={s,shadow:$('w_sh')?$('w_sh').checked:false,gun:$('w_gun')?$('w_gun').checked:false,written:$('w_wr').checked,photo:$('w_ph').checked};touch('meta');toast('הסקירה נשמרה');return}
+ if(t.id==='saveS'){const prev=st.meta.start;st.meta.target=$('s_tgt').value.trim();st.meta.start=$('s_start').value||prev||today();st.meta.phase=$('s_ph').value?+$('s_ph').value:null;st.meta.theaterMin=+$('s_th').value;touch('meta');render();toast('נשמר');return}
+});
+$('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
+let fT;$('app').addEventListener('input',e=>{if(e.target.id==='focus'){clearTimeout(fT);const v=e.target.value;fT=setTimeout(()=>{day(today()).focus=v.trim();touch(monthKey(today()))},600)}});
+$('app').addEventListener('change',e=>{if(e.target.id==='jDate'){jDate=e.target.value||today();render()}if(e.target.id==='wSel'){wSel=+e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('show'))closeOv()});
+
+render();
+if(!st.meta.onboard.done)onboarding();
+try{if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body>
+</html>
