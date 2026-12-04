@@ -407,7 +407,7 @@ function vSet(){
  '<label for="s_th">משך תיאטרון מנטלי ביום</label><select id="s_th">'+[10,15,20,30].map(n=>'<option value="'+n+'"'+(st.meta.theaterMin===n?' selected':'')+'>'+n+' דקות'+(n===30?' (המלצת הספר)':'')+'</option>').join('')+'</select>'+
  
  '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="saveS">שמירה</button></div></div>'+
- '<div class="card"><h3>התקנה על האייפון</h3><p class="mute" style="margin:4px 0 0">בספארי: כפתור השיתוף ← "הוסף למסך הבית". אחרי זה האפליקציה נפתחת מהמסך הבית ועובדת גם בלי אינטרנט. הנתונים נשמרים על המכשיר בלבד, אז כדאי לגבות אחת לשבוע.</p></div><div class="card"><h3>ייצוא וגיבוי</h3><p class="mute">הסיכום השבועי מיועד להדבקה בשיחה עם המנטור, יחד עם צילום עמוד הסקירה מהמחברת.</p><div class="row"><button type="button" class="btn ghost" data-act="summary">סיכום שבועי להעתקה</button><button type="button" class="btn ghost" data-act="backup">גיבוי JSON</button><button type="button" class="btn ghost" data-act="import">ייבוא</button></div></div>';
+ '<div class="card"><h3>התקנה על האייפון</h3><p class="mute" style="margin:4px 0 0">בספארי: כפתור השיתוף ← "הוסף למסך הבית". אחרי זה האפליקציה נפתחת מהמסך הבית ועובדת גם בלי אינטרנט. הנתונים נשמרים על המכשיר בלבד, אז כדאי לגבות אחת לשבוע.</p></div><div class="card"><h3>ייצוא וגיבוי</h3><p class="mute">הסיכום השבועי מיועד להדבקה בשיחה עם המנטור, יחד עם צילום עמוד הסקירה מהמחברת.</p><div class="row"><button type="button" class="btn ghost" data-act="summary">סיכום שבועי להעתקה</button><button type="button" class="btn ghost" data-act="backup">גיבוי JSON</button><button type="button" class="btn ghost" data-act="import">ייבוא</button></div></div><div class="card"><h3>איפוס</h3><p class="mute">מוחק את כל הנתונים באפליקציה ומתחיל מאפס. אי אפשר לשחזר, אלא מגיבוי.</p><button type="button" class="btn acc" data-act="reset">איפוס לאפס</button></div>';
 }
 
 // ---------- שכבות ----------
@@ -542,7 +542,7 @@ $('app').addEventListener('click',e=>{
   else if(k==='journal'){tab='more';sub.more='eve';jDate=today();render();window.scrollTo(0,0)}
   else if(k==='newEv')newEvent('');else if(k==='summary')copyOv('סיכום שבועי',summary(),'להדבקה בשיחה עם המנטור יחד עם צילום עמוד הסקירה.');
   else if(k==='backup')copyOv('גיבוי JSON',JSON.stringify(st),'שמור את הטקסט הזה במקום בטוח. אפשר לייבא אותו בחזרה.');
-  else if(k==='import')importOv();return}
+  else if(k==='import')importOv();else if(k==='reset'){if(!a.dataset.arm){a.dataset.arm=1;a.textContent='לחץ שוב כדי למחוק הכול';return}try{localStorage.removeItem(LS)}catch(e){}st=blank();location.reload()}return}
  const tb=t.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
  const lb=t.closest('[data-lib]');if(lb){sub.book='lib';render();const d=document.getElementById('lib-'+lb.dataset.lib);if(d){d.open=true;d.scrollIntoView()}return}
  const so=t.closest('[data-sos]');if(so){openSos(so.dataset.sos);return}
